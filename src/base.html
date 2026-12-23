@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>破阵 · 霜火对决</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#09090c;height:100%;width:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{display:grid;place-items:center}canvas{display:block;width:min(100vw,177.77778vh);height:min(56.25vw,100vh);outline:none;touch-action:none}
+#load{position:absolute;left:0;right:0;top:48%;font:bold 26px 'Microsoft YaHei',sans-serif;letter-spacing:8px;text-align:center;color:#ffdea1}
+</style>
+<canvas width=1600 height=900 tabindex=0 aria-label="破阵，横版格斗游戏。回车单人对决，上下选择，左右选择难度。A D 移动，同方向双击加速，W 跳跃，S 格挡，J 轻拳，K 重腿，L 闪步，U 绝技，Esc 暂停。"></canvas>
+<div id=load>破 阵</div>
+<script>
+'use strict';
+const assets=__ASSETS__;
+const canvas=document.querySelector("canvas"), c=canvas.getContext("2d",{alpha:false});
+const W=1600,H=900,GROUND=739,TAU=Math.PI*2, PI=Math.PI,rad=PI/180;
+const {hypot,sin,cos,abs,max,min,atan2,sqrt,floor,ceil,round,pow,exp}=Math;
+const lim=(x,a=0,b=1)=>max(a,min(b,x)), mix=(a,b,t)=>a+(b-a)*t,rand=(a,b)=>a+Math.random()*(b-a),sCurve=x=>(x=lim(x),x*x*(3-2*x)),ease=x=>1-(1-lim(x))**3,choose=A=>A[floor(Math.random()*A.length)];
+const sideCol=['#ff502c','#3adddf'], bright=['#ffb660','#9effff'], names=['烬','朔'], skillNames=['焚天','寒潮'];
+let img={},tick=0,now=0,stage='menu',mode=0,level=1,dummy=0,index=0,backPage='menu',optIndex=0,fade=0,paused=false,buttons=[],hover='',touch=false,cursor=null;
+let f=[],fx=[],ghosts=[],labels=[],roundNo=1,wins=[0,0],timer=60,freeze=0,shock=0,flash=0,flashColor='#ffe3be',slow=0,who=-1,finish='',phaseTime=0,superFx=null;
+let camera={x:800,z:1,y:0,pump:0},lastCombat=0,cmdTime=0;
+const cfg={sound:true,music:true,shake:true,help:true};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('pozhen-1')||'{}'));level=cfg.level??1}catch{}
+function save(){try{localStorage.setItem('pozhen-1',JSON.stringify({...cfg,level}))}catch{}}
+const keys=new Set(),held=[new Set(),new Set()],pads=[new Set(),new Set()];
+__SOURCE__
+</script></html>

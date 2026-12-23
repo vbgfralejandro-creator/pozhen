@@ -1,0 +1,68 @@
+// Shared contact clock. Keep the collision point fixed while the weight
+// moves into the strike, then let the defender's head and hands follow.
+let contact=null,renderFraction=1;
+function impact(o,e,x,y,type,kind,b){
+ const guarded=kind!==0,upper=type==='rise';
+ let power=guarded?(kind===2?1.1:.52):b;
+ let theta=upper?-.96:type==='airK'?.42:type==='kick'?-.21:-.045;
+ let dx=o.face*cos(theta),dy=sin(theta);
+ contact={x,y,dx,dy,age:0,hold:freeze,kind,b:power};
+ o.struckAt=o.time;
+ const pose=e.pose.slice(),reaction=pose.slice(),through=o.pose.slice();
+ const j=attacks[type].limb;
+ through[0]+=3*power;through[2]+=2*power;through[j]+=5*power;through[j+1]-=2*power*dy;
+ reaction[0]-=(guarded?6:8)*power;
+ reaction[1]+=upper?8*power:-4*power;
+ reaction[2]+=(guarded?-6:e.low?10:-13)*power;
+ reaction[3]+=(guarded?7:e.low?9:-19)*power;
+ reaction[5]-=2*power;reaction[6]-=12*power;
+ reaction[7]-=6*power;reaction[8]-=(guarded?4:17)*power;
+ if(kind===2){through[2]-=14;through[j]-=22}
+ contact.poses=[{f:o,start:o.pose.slice(),end:through},{f:e,start:pose,end:reaction}];
+ if(!guarded){
+  for(let n=0;n<round(11*power);n++){
+   let v=rand(4,13)*power;
+   particle('spray',x,y+rand(-6,6),v*dx+rand(-3,3),dy*v-rand(1,11),rand(13,23),'#fff7cb',rand(.7,1.9))
+  }
+  if(power>1.13)dust(e.x-48*o.face,GROUND,o.face,7);
+ }
+}
+function contactStep(){
+ if(!contact)return;
+ const j=contact,t=++j.age;
+ if(t<=j.hold&&freeze){
+  for(const a of j.poses){
+   let p=blend(a.start,a.end,ease(t/(j.hold*.81)));
+   if(a===j.poses[1])p[3]=mix(a.start[3],a.end[3],sCurve(t/j.hold));
+   a.f.pose=p;
+   if(t>=j.hold)a.f.fromPose=p
+  }
+ }
+ if(t>j.hold+12)contact=null
+}
+function impactLines(){
+ const j=contact;if(!j||j.kind||j.age>=8)return;
+ let a=j.age/8,weight=j.b;
+ begin(j.x,j.y,atan2(j.dy,j.dx),weight);
+ c.globalAlpha=(1-a)**1.4;
+ for(let i=-3;i<=3;i++){
+  c.save();c.rotate(.137*i);
+  const n=(i%2?82:127)*(1+a*.73),w=(1-a)*(i?3.8:7);
+  poly(i%2?'#fffac9':'#ffe07e',24+a*27,0,45+a*40,-w,n,0,54+a*25,w*.72);
+  c.restore()
+ }
+ if(j.b>1.15){
+  c.scale(.46,1);c.lineCap='butt';
+  for(let sign of [1,-1]){
+   c.beginPath();c.arc(0,0,53+ease(a)*60,sign*.37,sign*1.52,sign<0);
+   c.lineWidth=8*(1-a);c.strokeStyle='#ffffdf';c.stroke()
+  }
+ }
+ end()
+}
+function displayFighter(o){
+ let prev=o.previous;
+ if(!prev||renderFraction>=1||freeze||paused||prev.face!==o.face)return o;
+ let r=renderFraction;
+ return {...o,x:mix(prev.x,o.x,r),h:mix(prev.h,o.h,r),pose:blend(prev.pose,o.pose,r),wind:mix(prev.wind,o.wind,r)}
+}
